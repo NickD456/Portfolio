@@ -1,138 +1,46 @@
-:root {
-    --nav-bg: rgba(5, 7, 12, 0.4);
-    --nav-blur: blur(8px);
-    --nav-border: rgba(255, 255, 255, 0.1);
-    --transition-fast: all 0.25s ease;
-}
-
-.top-bar {
-    /* Fixed floating position at the top center of the viewport */
+.orb-nav {
     position: fixed;
-    top: 20px;
+    top: 18px;
     left: 50%;
     transform: translateX(-50%);
-    z-index: 1000; /* High z-index ensures it floats above all other page content */
-    
+    z-index: 900;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    
-    width: auto;
-    max-width: 95%;
-    height: 54px;
-    padding: 0 2rem;
-    
-    /* Glassmorphism: Translucent background with a blur filter */
-    background: var(--nav-bg);
-    backdrop-filter: var(--nav-blur);
-    border: 1px solid var(--nav-border);
-    border-radius: 14px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    gap: 25px;
+    width: max-content;
+    max-width: calc(100% - 40px);
+    padding: 8px 12px 8px 17px;
+    background: rgba(9, 15, 25, .94);
+    border: 1px solid var(--orb-line, #34465e);
+    border-radius: 10px;
+    box-shadow: 0 10px 32px #0004;
+    color: var(--orb-text, #e8eef8);
+    font-family: Inter, system-ui, sans-serif;
 }
-
-.nav-logo {
-    font-weight: 800;
-    font-size: 1.2rem;
-    color: #fff;
-    letter-spacing: 1px;
-    margin-right: 2rem;
-    opacity: 0.9;
+@supports (backdrop-filter: blur(16px)) {
+    .orb-nav { background: rgba(9, 15, 25, .8); backdrop-filter: blur(16px); }
 }
-
-.nav-links {
-    list-style: none;
-    display: flex;
-    align-items: center;
-    gap: 2rem;
-    margin: 0;
-    padding: 0;
+.orb-nav .orb-nav-brand { display: inline-flex; align-items: center; gap: 7px; color: var(--orb-text, #e8eef8); font-size: 1.25rem; font-weight: 750; letter-spacing: -.06em; flex-shrink: 0; text-decoration: none; }
+.orb-nav-brand svg, .orb-nav-dot { color: var(--orb-accent, #93b5e8); }
+.orb-nav-links { display: flex; align-items: center; gap: 5px; list-style: none; margin: 0; padding: 0; }
+.orb-nav-links li { margin: 0; padding: 0; }
+.orb-nav .orb-nav-link, .orb-nav .orb-nav-resume { display: inline-flex; align-items: center; justify-content: center; position: relative; min-height: 42px; padding: 10px 13px; border-radius: 5px; color: var(--orb-muted, #a2b0c4); text-decoration: none; font-size: .85rem; line-height: 1.3; font-weight: 550; white-space: nowrap; transition: background .18s, color .18s, border-color .18s; }
+.orb-nav .orb-nav-link:hover, .orb-nav .orb-nav-active { background: #93b5e812; color: var(--orb-text, #e8eef8); }
+.orb-nav .orb-nav-active::after { content: ""; position: absolute; bottom: 4px; left: 14px; right: 14px; height: 2px; background: var(--orb-accent, #93b5e8); border-radius: 2px; }
+.orb-nav .orb-nav-resume-item { margin-left: 9px; padding-left: 10px; border-left: 1px solid var(--orb-line, #34465e); }
+.orb-nav .orb-nav-resume { gap: 12px; border: 1px solid var(--orb-line, #34465e); color: var(--orb-accent, #93b5e8); background: #101827; }
+.orb-nav .orb-nav-resume:hover { border-color: var(--orb-accent, #93b5e8); color: var(--orb-text, #e8eef8); background: #172538; }
+.orb-nav-toggle { display: none; }
+.orb-nav-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 680px) {
+    .orb-nav { top: 12px; width: calc(100% - 28px); max-width: none; padding: 7px 10px 7px 14px; gap: 12px; flex-wrap: wrap; }
+    .orb-nav-toggle { display: inline-flex; min-height: 44px; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--orb-line, #34465e); background: #101827; color: var(--orb-text, #e8eef8); border-radius: 5px; font-size: .85rem; }
+    .orb-nav-links { display: none; flex-direction: column; align-items: stretch; width: 100%; max-height: calc(100dvh - 100px); overflow-y: auto; gap: 4px; padding: 8px 2px 2px; border-top: 1px solid var(--orb-line, #34465e); }
+    .orb-nav-open .orb-nav-links { display: flex; }
+    .orb-nav .orb-nav-link, .orb-nav .orb-nav-resume { justify-content: flex-start; min-height: 44px; width: 100%; padding: 12px; }
+    .orb-nav .orb-nav-active::after { left: 3px; right: auto; top: 12px; bottom: 12px; width: 2px; height: auto; }
+    .orb-nav .orb-nav-resume-item { margin: 4px 0 0; padding: 0; border: 0; }
+    .orb-nav .orb-nav-resume { justify-content: space-between; }
 }
-
-.nav-links li {
-    display: flex;
-    align-items: center;
-}
-
-.nav-links a {
-    position: relative;
-    text-decoration: none;
-    color: rgba(255, 255, 255, 0.7);
-    font-size: 0.85rem;
-    font-weight: 500;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    padding: 5px 0;
-    transition: var(--transition-fast);
-}
-
-/* Hover & Active States Consolidated */
-.nav-links a:hover, 
-.nav-links a.active {
-    color: var(--neon-cyan);
-}
-
-/* Visual feedback for the currently selected route */
-.nav-links a.active {
-    text-shadow: 0 0 10px var(--neon-glow);
-}
-
-/* Underline Indicator for the active link using a pseudo-element */
-.nav-links a.active::after {
-    content: "";
-    position: absolute;
-    bottom: -4px;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    background: var(--neon-cyan);
-    box-shadow: 0 0 8px var(--neon-cyan);
-    border-radius: 2px;
-}
-
-.nav-resume-wrapper {
-    margin-left: 1rem;
-}
-
-.resume-btn {
-    padding: 7px 18px;
-    background: rgba(0, 242, 255, 0.05);
-    border: 1px solid rgba(0, 242, 255, 0.4);
-    border-radius: 8px;
-    color: var(--neon-cyan);
-    font-size: 0.85rem;
-    font-weight: 700;
-    text-decoration: none;
-    transition: var(--transition-fast);
-}
-
-.resume-btn:hover {
-    background: rgba(0, 242, 255, 0.15);
-    border-color: var(--neon-cyan);
-    box-shadow: 0 0 15px var(--neon-glow);
-    transform: translateY(-1px);
-}
-
-@media (max-width: 768px) {
-    /* Reduces spacing and font sizes to fit smaller mobile screens */
-    .top-bar {
-        padding: 0 1.2rem;
-        gap: 1rem;
-    }
-    
-    .nav-links {
-        gap: 1.2rem;
-    }
-
-    .nav-logo {
-        margin-right: 0.5rem;
-    }
-
-    .nav-links a {
-        font-size: 0.75rem;
-    }
-
-    .resume-btn {
-        padding: 6px 12px;
-        font-size: 0.75rem;
-    }
-}
+@media (prefers-reduced-motion: reduce) { .orb-nav * { transition: none; } }
