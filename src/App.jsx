@@ -16,12 +16,68 @@ function Out({ href, children, className = '' }) {
 
 function RouteEffects() {
   const { pathname } = useLocation();
+  const lastTrackedPath = useRef(null);
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
     const p = projects.find(project => pathname === '/projects/' + project.id);
     const titles = { '/about': 'About', '/experience': 'Experience', '/projects': 'Projects' };
     document.title = (p?.name || titles[pathname] || 'Software Developer') + ' | Nicholas Decinto';
+
+    // HashRouter changes routes without reloading the HTML.
+    const path = window.location.pathname + '#' + pathname;
+    const script = document.getElementById('goatcounter-script');
+    const trackPage = () => {
+      if (typeof window.goatcounter?.count !== 'function' || lastTrackedPath.current === path) return;
+      window.goatcounter.count({ path, title: document.title });
+      lastTrackedPath.current = path;
+    };
+
+    // Count the initial page and each route change, even if analytics loads late.
+    if (typeof window.goatcounter?.count === 'function') trackPage();
+    else script?.addEventListener('load', trackPage, { once: true });
+
+    return () => script?.removeEventListener('load', trackPage);
   }, [pathname]);
+
+  useEffect(() => {
+    // Delegation covers links on every page, including dynamically rendered projects.
+    const trackClick = (e) => {
+      if (e.type === 'auxclick' && e.button !== 1) return;
+      const link = e.target?.closest?.('a[href]');
+      if (!link || typeof window.goatcounter?.count !== 'function') return;
+
+      const url = new URL(link.href, window.location.href);
+      let path, title;
+
+      if (url.href === new URL(resume, window.location.href).href) {
+        path = 'click-resume';
+        title = 'Resume PDF link clicked';
+      } else if (url.hostname === 'github.com' || url.hostname === 'www.github.com') {
+        path = 'click-github';
+        title = 'GitHub link clicked';
+      } else if (url.hostname === 'linkedin.com' || url.hostname === 'www.linkedin.com') {
+        path = 'click-linkedin';
+        title = 'LinkedIn link clicked';
+      } else if (url.protocol === 'mailto:') {
+        path = 'click-email';
+        title = 'Email link clicked';
+      } else if (url.origin === window.location.origin && url.pathname.startsWith('/Sorting-Algorithm-Visualizer/')) {
+        path = 'click-sorting-demo';
+        title = 'Sorting visualizer demo link clicked';
+      }
+
+      if (path) window.goatcounter.count({ path, title, event: true, no_session: true });
+    };
+
+    document.addEventListener('click', trackClick);
+    document.addEventListener('auxclick', trackClick);
+    return () => {
+      document.removeEventListener('click', trackClick);
+      document.removeEventListener('auxclick', trackClick);
+    };
+  }, []);
+
   return null;
 }
 
